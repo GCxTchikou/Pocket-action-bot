@@ -102,3 +102,12 @@ async def receive_candles(batch: CandleBatch):
             last_sent[key] = now
     return {"asset": batch.asset, "signal": direction, "score": score,
             "reason": reason, "telegram_sent": sent, "mode": "demo"}
+@app.get("/test-telegram")
+async def test_telegram():
+    try:
+        sent = await send_telegram(
+            "✅ مبروك! Telegram مربوط بنجاح مع Pocket Action Bot."
+        )
+        return {"telegram_sent": sent}
+    except Exception as e:
+        return {"telegram_sent": False, "error": str(e)}
