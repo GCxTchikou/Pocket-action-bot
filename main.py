@@ -111,3 +111,35 @@ async def test_telegram():
         return {"telegram_sent": sent}
     except Exception as e:
         return {"telegram_sent": False, "error": str(e)}
+@app.get("/test-otcharts")
+async def test_otcharts():
+    key = os.getenv("OTCHARTS_API_KEY", "")
+
+    if not key:
+        return {"ok": False, "error": "API key missing"}
+
+    try:
+        async with httpx.AsyncClient(timeout=15) as client:
+            response = await client.get(
+                "https://otcharts.com/v1/symbols",
+                params={"venue": "otc"},
+                headers={"Authorization": f"Bearer {key}"}
+            )
+
+        if response.status_code != 200:
+            return {
+                "ok": False,
+                "status": response.status_code,
+                "detail": response.text[:300]
+            }
+
+        data = response.json()
+        return {
+            "ok": True,
+            "venue": data.get("venue"),
+            "count": data.get("count"),
+            "symbols": data.get("symbols", [])
+        }
+
+    except httpx.HTTPError:
+        return {"ok": False, "error": "Connection failed"}
